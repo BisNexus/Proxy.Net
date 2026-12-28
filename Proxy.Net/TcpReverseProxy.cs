@@ -12,9 +12,11 @@ public class TcpReverseProxy
     private TcpListener? tcpListener;
     private CancellationTokenSource? cts;
     private Task? acceptLoopTask;
-    private readonly ConcurrentBag<Task> clientTasks = new();
+    private readonly ConcurrentDictionary<Task, byte> clientTasks = new(); // used as a set
 
     public bool IsRunning => cts != null;
+
+    internal int ActiveConnectionCount => clientTasks.Count;
 
     public TcpReverseProxy(int localPort, string remoteServerHost, int remoteServerPort)
     {
@@ -69,8 +71,7 @@ public class TcpReverseProxy
             await Suppress(loop);
 
         // Wait for all active client proxy tasks to finish
-        foreach (var t in clientTasks)
-            await Suppress(t);
+        await Suppress(Task.WhenAll(clientTasks.Keys));
 
         acceptLoopTask = null;
 
@@ -105,7 +106,8 @@ public class TcpReverseProxy
                 //Console.WriteLine("Accepted session from " + remoteAddress);
 
                 var handlerTask = HandleClientAsync(client1, remoteAddress, token);
-                clientTasks.Add(handlerTask);
+                clientTasks.TryAdd(handlerTask, 0);
+                _ = handlerTask.ContinueWith(t => clientTasks.TryRemove(t, out _), TaskScheduler.Default);
             }
         }
         finally

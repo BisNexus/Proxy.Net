@@ -1,6 +1,6 @@
 ﻿# Proxy.Net
 
-Simple .NET 8 TCP reverse proxy library.
+Simple TCP reverse proxy library for .NET.
 
 ## Features
 
