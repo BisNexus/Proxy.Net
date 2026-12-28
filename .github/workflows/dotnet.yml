@@ -13,6 +13,9 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # needed for NuGet Trusted Publishing
 
     steps:
     - uses: actions/checkout@v7
@@ -32,6 +35,13 @@ jobs:
     - name: Pack
       run: dotnet pack Proxy.Net/Proxy.Net.csproj --output nuget-packages --configuration Release
 
+    - name: NuGet login
+      if: github.event_name == 'push'
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: Priyanku_Biswas
+
     - name: Publish to NuGet (main branch)
       if: github.event_name == 'push'
-      run: dotnet nuget push nuget-packages/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+      run: dotnet nuget push nuget-packages/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
