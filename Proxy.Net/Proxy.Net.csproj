@@ -7,10 +7,10 @@
 
 		<!-- NuGet package metadata -->
 		<PackageId>Proxy.Net</PackageId>
-		<Version>1.0.25</Version>
+		<Version>1.0.26</Version>
 		<Authors>Priyanku_Biswas</Authors>
 		<Company>Priyanku_Biswas</Company>
-		<Description>Lightweight, asynchronous TCP reverse proxy library for .NET. Listens on a local port and forwards traffic in both directions to a remote host and port. Start and stop it from your own code.</Description>
+		<Description>Lightweight, embeddable TCP reverse proxy library for .NET. Forwards a local port to a remote host and port.</Description>
 		<PackageTags>Proxy CSharp Dotnet</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<RepositoryUrl>https://github.com/BisNexus/Proxy.Net</RepositoryUrl>

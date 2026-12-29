@@ -2,7 +2,7 @@
 
 Simple TCP reverse proxy library for .NET.
 
-Proxy.Net listens on a local port and forwards every connection to a remote host and port, passing data in both directions. It runs inside your own application, so you can start and stop a proxy from code without installing a separate proxy server.
+Proxy.Net listens on a local port and forwards every connection to a remote host and port, passing data in both directions. It runs inside your own application and can be controlled programmatically, with no separate proxy server to install.
 
 ```
 client  <-->  localhost:8888 (Proxy.Net)  <-->  remote-host:80
