@@ -2,18 +2,26 @@
 
 Simple TCP reverse proxy library for .NET.
 
+Proxy.Net listens on a local port and forwards every connection to a remote host and port, passing data in both directions. It runs inside your own application, so you can start and stop a proxy from code without installing a separate proxy server.
+
+```
+client  <-->  localhost:8888 (Proxy.Net)  <-->  remote-host:80
+```
+
 ## Features
 
-- Asynchronous, high-performance TCP proxying
+- Asynchronous TCP forwarding
 - Bidirectional communication
-- Easy to use API
-- Graceful shutdown and resource cleanup
+- Handles many client connections at the same time
+- Works on raw TCP, so it is not tied to HTTP
+- Stopping the proxy closes the listener and all active connections
+- No external dependencies
 
 ## Installation
 
 Install via NuGet:
 
-```
+```bash
 dotnet add package Proxy.Net
 ```
 
@@ -21,7 +29,7 @@ dotnet add package Proxy.Net
 
 ### Basic Example
 
-```
+```csharp
 using Proxy.Net; 
 using System; 
 using System.Threading.Tasks;
@@ -71,14 +79,30 @@ class Program
 }
 ```
 
+## API
+
+| Member | Description |
+| --- | --- |
+| `TcpReverseProxy(int localPort, string remoteServerHost, int remoteServerPort)` | Creates a proxy for one target. |
+| `Start()` | Starts listening. Throws `InvalidOperationException` if already started or the port cannot be opened. |
+| `StopAsync()` | Stops listening, closes active connections and waits for them to finish. |
+| `Stop()` | Blocking version of `StopAsync()`. Do not call it from a UI thread, because it can deadlock. |
+| `IsRunning` | `true` while the proxy is started. |
+| `CanRebind()` | Returns `true` if the local port is free to use. |
+
+## Things to Know
+
+- The proxy listens on all IPv4 interfaces (`0.0.0.0`) and has no authentication. Use a firewall if other machines must not connect.
+- Each instance forwards to one target. There is no load balancing.
+- Data is passed through unchanged: there is no TLS termination or HTTP header rewriting. With HTTP(S), clients send the proxy's address as the host name, so some servers reject the request or the certificate does not match.
+- When either side closes its connection, the proxy closes both.
+- Status and error messages are written to the console.
+
 ## Common Use Cases
 
-- Forward local development traffic to production or staging environments
-- Create TCP tunnels through firewalls
-- Load balance TCP connections
-- Monitor network traffic between services
+- Forward local development traffic to a staging or remote server
+- Relay connections to a service that clients cannot reach directly
 - Testing network applications
-- Avoiding cross-origin resource sharing (CORS) issues in web development
 
 ## License
 
